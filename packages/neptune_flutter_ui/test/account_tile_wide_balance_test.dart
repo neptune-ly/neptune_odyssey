@@ -132,4 +132,40 @@ void main() {
           'dropping its digits',
     );
   });
+
+  // 3.2.9: the name takes a second line rather than an ellipsis. With one
+  // line (3.2.8) "Current Account" was cut on this row.
+  for (final bank in _banks.entries) {
+    testWidgets('the account name is never cut beside a wide balance — ${bank.key}',
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 1600);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      for (final name in ['Current Account', 'Salary Account']) {
+        await tester.pumpWidget(MaterialApp(
+          theme: NeptuneTheme.fromBrandprint(bank.value,
+              brightness: Brightness.light, arabic: false),
+          home: Scaffold(
+            body: Center(
+              // A 390dp phone less the page's 16dp margins.
+              child: SizedBox(
+                width: 358,
+                child: NeptuneAccountTile(
+                    name: name, maskedNumber: _masked, balance: '1.000 LYD'),
+              ),
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.renderObject<RenderParagraph>(find.text(name)).didExceedMaxLines,
+            isFalse, reason: '"$name" was cut at ${bank.key}');
+        // The balance keeps every digit on its one line.
+        expect(
+            tester
+                .renderObject<RenderParagraph>(find.text('1.000 LYD'))
+                .didExceedMaxLines,
+            isFalse);
+      }
+    });
+  }
 }
