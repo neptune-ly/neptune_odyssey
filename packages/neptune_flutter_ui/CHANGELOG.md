@@ -1,3 +1,10 @@
+## 3.2.9 (30 Nov 2026)
+
+- **`NeptuneAccountTile`: the account name takes up to two lines before an ellipsis.** On a money screen the name is
+  how the customer knows which account pays; one line cut "Current Account" to "Current Accou…" beside a wide balance
+  (seen under the Tawa Pay theme, whose figures are wider). The balance is unchanged: one line, every digit, under its
+  58% ceiling, shrinking rather than cutting. A row whose name already fitted on one line does not move.
+
 ## 3.2.8 (18 Nov 2026)
 
 - **`NeptuneCardArt.number`**: a host can draw the card number in place of the masked last four, in the face's own
