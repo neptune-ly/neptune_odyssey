@@ -133,39 +133,48 @@ void main() {
     );
   });
 
-  // 3.2.9: the name takes a second line rather than an ellipsis. With one
-  // line (3.2.8) "Current Account" was cut on this row.
+  // 3.2.9: the name takes a second line rather than an ellipsis (3.2.8 cut
+  // it to one: "Current Accou…"). It needs two lines beside the wide balance,
+  // so on 3.2.8 it is ellipsized and fails here.
+  // The name from the report: 107dp of name column beside this balance.
+  const twoLineName = 'Current Account';
   for (final bank in _banks.entries) {
-    testWidgets('the account name is never cut beside a wide balance — ${bank.key}',
-        (tester) async {
-      tester.view.physicalSize = const Size(900, 1600);
-      tester.view.devicePixelRatio = 2.0;
-      addTearDown(tester.view.reset);
-      for (final name in ['Current Account', 'Salary Account']) {
+    for (final arabic in [false, true]) {
+      testWidgets(
+          'the account name wraps to two lines, never cut, beside a wide '
+          'balance on one line — ${bank.key} ${arabic ? 'RTL' : 'LTR'}',
+          (tester) async {
+        tester.view.physicalSize = const Size(900, 1600);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(MaterialApp(
           theme: NeptuneTheme.fromBrandprint(bank.value,
-              brightness: Brightness.light, arabic: false),
-          home: Scaffold(
-            body: Center(
-              // A 390dp phone less the page's 16dp margins.
-              child: SizedBox(
-                width: 358,
-                child: NeptuneAccountTile(
-                    name: name, maskedNumber: _masked, balance: '1.000 LYD'),
+              brightness: Brightness.light, arabic: arabic),
+          home: Directionality(
+            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+            child: Scaffold(
+              body: Center(
+                // A 390dp phone less the page's 16dp margins.
+                child: SizedBox(
+                  width: 358,
+                  child: NeptuneAccountTile(
+                      name: twoLineName, maskedNumber: _masked, balance: _wide),
+                ),
               ),
             ),
           ),
         ));
         await tester.pumpAndSettle();
-        expect(tester.renderObject<RenderParagraph>(find.text(name)).didExceedMaxLines,
-            isFalse, reason: '"$name" was cut at ${bank.key}');
-        // The balance keeps every digit on its one line.
-        expect(
-            tester
-                .renderObject<RenderParagraph>(find.text('1.000 LYD'))
-                .didExceedMaxLines,
-            isFalse);
-      }
-    });
+        final name = tester.renderObject<RenderParagraph>(find.text(twoLineName));
+        final line = tester.renderObject<RenderParagraph>(find.text(_masked));
+        expect(name.didExceedMaxLines, isFalse, reason: 'the name was cut');
+        expect(name.size.height, greaterThan(line.size.height * 1.8),
+            reason: 'the name took its second line');
+        final balance = tester.renderObject<RenderParagraph>(find.text(_wide));
+        expect(balance.didExceedMaxLines, isFalse);
+        expect(balance.size.height, lessThan(balance.size.width),
+            reason: 'the balance stays on one line');
+      });
+    }
   }
 }
