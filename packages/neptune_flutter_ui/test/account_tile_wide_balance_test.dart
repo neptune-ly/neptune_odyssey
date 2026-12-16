@@ -152,7 +152,7 @@ void main() {
               brightness: Brightness.light, arabic: arabic),
           home: Directionality(
             textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-            child: Scaffold(
+            child: const Scaffold(
               body: Center(
                 // A 390dp phone less the page's 16dp margins.
                 child: SizedBox(
