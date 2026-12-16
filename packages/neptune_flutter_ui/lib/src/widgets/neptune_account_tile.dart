@@ -204,9 +204,14 @@ class NeptuneAccountTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // TWO lines before an ellipsis (3.2.9). On a money
+                      // screen the name is how the customer knows which
+                      // account pays: one line cut "Current Account" to
+                      // "Current Accou…" beside a wide balance. The balance
+                      // still keeps its one line and its 58% ceiling.
                       Text(
                         name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleSmall,
                       ),

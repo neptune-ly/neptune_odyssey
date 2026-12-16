@@ -68,23 +68,41 @@ class NeptuneButton extends StatelessWidget {
     switch (variant) {
       case NeptuneButtonStyle.filled:
         button = hasIcon
-            ? FilledButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label))
-            : FilledButton(onPressed: onTap, child: busy ? spinner(scheme.onPrimary) : Text(label));
+            ? FilledButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label, textAlign: TextAlign.center))
+            : FilledButton(
+                onPressed: onTap,
+                // Busy is not disabled: the button keeps its own colours while it works, so the spinner always sits on
+                // the ground it was chosen for (onPrimary on primary), whatever the customer's palette is. The grey
+                // disabled ground put a dark spinner on dark grey as soon as the personalised colour moved.
+                style: busy
+                    ? FilledButton.styleFrom(
+                        disabledBackgroundColor: scheme.primary,
+                        disabledForegroundColor: scheme.onPrimary,
+                      )
+                    : null,
+                child: busy ? spinner(scheme.onPrimary) : Text(label, textAlign: TextAlign.center),
+              );
       case NeptuneButtonStyle.tonal:
         button = hasIcon
-            ? FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label))
+            ? FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label, textAlign: TextAlign.center))
             : FilledButton.tonal(
                 onPressed: onTap,
-                child: busy ? spinner(scheme.onSecondaryContainer) : Text(label),
+                style: busy
+                    ? FilledButton.styleFrom(
+                        disabledBackgroundColor: scheme.secondaryContainer,
+                        disabledForegroundColor: scheme.onSecondaryContainer,
+                      )
+                    : null,
+                child: busy ? spinner(scheme.onSecondaryContainer) : Text(label, textAlign: TextAlign.center),
               );
       case NeptuneButtonStyle.outlined:
         button = hasIcon
-            ? OutlinedButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label))
-            : OutlinedButton(onPressed: onTap, child: busy ? spinner(scheme.primary) : Text(label));
+            ? OutlinedButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label, textAlign: TextAlign.center))
+            : OutlinedButton(onPressed: onTap, child: busy ? spinner(scheme.primary) : Text(label, textAlign: TextAlign.center));
       case NeptuneButtonStyle.text:
         button = hasIcon
-            ? TextButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label))
-            : TextButton(onPressed: onTap, child: busy ? spinner(scheme.primary) : Text(label));
+            ? TextButton.icon(onPressed: onTap, icon: Icon(icon, size: 20), label: Text(label, textAlign: TextAlign.center))
+            : TextButton(onPressed: onTap, child: busy ? spinner(scheme.primary) : Text(label, textAlign: TextAlign.center));
     }
 
     return expand ? SizedBox(width: double.infinity, child: button) : button;

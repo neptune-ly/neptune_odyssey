@@ -1,3 +1,56 @@
+## 3.2.9 (30 Nov 2026)
+
+- **`NeptuneAccountTile`: the account name takes up to two lines before an ellipsis.** On a money screen the name is
+  how the customer knows which account pays; one line cut "Current Account" to "Current Accou…" beside a wide balance
+  (seen under the Tawa Pay theme, whose figures are wider). The balance is unchanged: one line, every digit, under its
+  58% ceiling, shrinking rather than cutting. A row whose name already fitted on one line does not move.
+
+## 3.2.8 (18 Nov 2026)
+
+- **`NeptuneCardArt.number`**: a host can draw the card number in place of the masked last four, in the face's own
+  ink and number style (the bank apps' show/copy control for a card whose full number may be shown). Null draws the
+  mask exactly as before, so nothing moves for a host that does not pass it.
+
+## 3.2.7 (31 Oct 2026)
+
+- **No runtime font loader; `google_fonts` is gone.** Its one call kept the whole registry catalogue in every host
+  binary (7.3 MB of compiled Dart in the bank apps). Registry families are now named only, so a host bundles the
+  faces it uses (the bank apps already do, via `hostFont:`). `debugSkipFontLoading` stays and is now a no-op.
+
+## 3.2.6 (31 Oct 2026)
+
+- **A `NeptuneButton` label that wraps stays centred.** At 200% text a two-line label was set at the reading edge and
+  ran into the stadium's curve.
+
+## 3.2.5 (31 Oct 2026)
+
+- **`NeptunePocketBalance`'s reveal control is a named tap target.** Its accessible name is now the button's own tooltip.
+  A `Semantics(button, label)` wrapped round the `IconButton` made two nodes, and the tappable one had no name.
+
+## 3.2.4 (30 Oct 2026)
+
+- **A dialog's body scrolls.** Icon, headline, message and content sit in one scroll view above the actions, so a long
+  message at 200% text no longer overflows and the actions stay in reach (Material's AlertDialog did this; the Neptune
+  dialog did not, which showed the day the money-authorisation alert moved onto it).
+
+## 3.2.3 (30 Oct 2026)
+
+- **`NeptuneDialog` is public**, with `busyIndicator` (drawn in place of the actions while a request runs), and
+  `NeptuneDialogAction.closes` (false: the action runs and the host closes the dialog when the answer arrives). A host
+  that must rebuild a dialog while it waits (sign out, remove a device, a reason typed into a field) draws THIS dialog
+  instead of a copy of it.
+
+## 3.2.2 (30 Oct 2026)
+
+Built on 3.2.1 (the busy-button fix), not on main.
+
+- **Dialog and sheet barriers say "close".** `showNeptuneDialog` and `showNeptuneSheet` pass the host's
+  `NeptuneAccessibility.close` as the barrier label. Material's Arabic default is "reject", which on a bank's
+  confirmation reads as an answer.
+- **A destructive primary action is filled in `error` / `onError`.** It was drawn in `primary`, so "Remove"
+  looked like "Confirm".
+- **Dialog headline is `headlineSmall`**, the M3 dialog headline role (was `titleLarge`).
+
 ## 3.2.0 (19 Oct 2026)
 
 What Nuran built app-side for its Material 3 Expressive pass, moved into the design system. Nothing here changes a brand

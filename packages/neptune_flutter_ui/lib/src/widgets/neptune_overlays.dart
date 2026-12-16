@@ -33,11 +33,17 @@ class NeptuneDialogAction {
   /// Whether this is a destructive action (error-coloured).
   final bool destructive;
 
+  /// Whether tapping closes the dialog before [onPressed] runs. False for an
+  /// action whose request the dialog waits on ([NeptuneDialog.busyIndicator]):
+  /// the host closes it when the answer arrives.
+  final bool closes;
+
   const NeptuneDialogAction({
     required this.label,
     this.onPressed,
     this.primary = false,
     this.destructive = false,
+    this.closes = true,
   });
 }
 
@@ -46,7 +52,7 @@ class NeptuneDialogAction {
 ///
 /// The card uses [ColorScheme.surfaceContainerHigh], the brand `rLg` radius and
 /// 24dp padding. When [icon] is given it sits in a [ColorScheme.primaryContainer]
-/// circle above the title. [title] uses `titleLarge`; [message] uses
+/// circle above the title. [title] uses `headlineSmall` (the M3 dialog headline); [message] uses
 /// `bodyMedium` in [ColorScheme.onSurfaceVariant]; an optional [content] widget
 /// renders below. The [actions] row sits at the end — when omitted a single
 /// 'OK' button is added. Theme-only, RTL-safe.
@@ -60,7 +66,10 @@ Future<T?> showNeptuneDialog<T>({
 }) {
   return showDialog<T>(
     context: context,
-    builder: (context) => _NeptuneDialog<T>(
+    // Material's Arabic barrier label is "رفض" ("reject"): on a bank's
+    // confirmation that reads as an answer. The host's word for close.
+    barrierLabel: NeptuneAccessibility.of(context).close,
+    builder: (context) => NeptuneDialog<T>(
       title: title,
       message: message,
       content: content,
@@ -70,21 +79,27 @@ Future<T?> showNeptuneDialog<T>({
   );
 }
 
-/// The internal branded [Dialog] body built by [showNeptuneDialog].
-class _NeptuneDialog<T> extends StatelessWidget {
+/// The branded [Dialog] body built by [showNeptuneDialog]. Public so a host
+/// that must rebuild it while a request runs (a sign-out that waits on the
+/// server) draws the same dialog inside its own builder instead of a copy.
+class NeptuneDialog<T> extends StatelessWidget {
   final String title;
   final String? message;
   final Widget? content;
   final List<NeptuneDialogAction>? actions;
   final IconData? icon;
 
-  const _NeptuneDialog({
+  /// Drawn in place of the actions while the dialog waits on a request.
+  final Widget? busyIndicator;
+
+  const NeptuneDialog({
     super.key,
     required this.title,
     this.message,
     this.content,
     this.actions,
     this.icon,
+    this.busyIndicator,
   });
 
   @override
@@ -116,49 +131,67 @@ class _NeptuneDialog<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (icon != null) ...[
-              Align(
-                alignment: AlignmentDirectional.center,
-                child: ExcludeSemantics(
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    alignment: AlignmentDirectional.center,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(shape.full),
+            // Everything above the actions scrolls, so the actions stay in
+            // reach at 200% text and a long message never overflows.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (icon != null) ...[
+                      Align(
+                        alignment: AlignmentDirectional.center,
+                        child: ExcludeSemantics(
+                          child: Container(
+                            width: 56,
+                            height: 56,
+                            alignment: AlignmentDirectional.center,
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(shape.full),
+                            ),
+                            child: Icon(icon,
+                                size: 28, color: scheme.onPrimaryContainer),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    // The dialog's title is its heading and the first thing focus
+                    // lands on, so a modal is never a silent surprise.
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        textAlign:
+                            icon != null ? TextAlign.center : TextAlign.start,
+                        style: text.headlineSmall
+                            ?.copyWith(color: scheme.onSurface),
+                      ),
                     ),
-                    child:
-                        Icon(icon, size: 28, color: scheme.onPrimaryContainer),
-                  ),
+                    if (message != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        message!,
+                        textAlign:
+                            icon != null ? TextAlign.center : TextAlign.start,
+                        style: text.bodyMedium
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                    if (content != null) ...[
+                      const SizedBox(height: 16),
+                      content!,
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-            ],
-            // The dialog's title is its heading and the first thing focus
-            // lands on, so a modal is never a silent surprise.
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                textAlign: icon != null ? TextAlign.center : TextAlign.start,
-                style: text.titleLarge?.copyWith(color: scheme.onSurface),
-              ),
             ),
-            if (message != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                message!,
-                textAlign: icon != null ? TextAlign.center : TextAlign.start,
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ],
-            if (content != null) ...[
-              const SizedBox(height: 16),
-              content!,
-            ],
             const SizedBox(height: 24),
-            _DialogActions<T>(actions: resolved),
+            busyIndicator != null
+                ? Center(child: busyIndicator)
+                : _DialogActions<T>(actions: resolved),
           ],
         ),
       ),
@@ -180,12 +213,22 @@ class _DialogActions<T> extends StatelessWidget {
       // Pop first, then run the caller's handler. Primary actions resolve
       // truthy; the rest resolve with their label so callers can branch.
       void onTap() {
-        Navigator.of(context).pop<T?>(
-          action.primary ? (true as T?) : (action.label as T?),
-        );
+        if (action.closes) {
+          Navigator.of(context).pop<T?>(
+            action.primary ? (true as T?) : (action.label as T?),
+          );
+        }
         action.onPressed?.call();
       }
 
+      if (action.primary && action.destructive) {
+        return FilledButton(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+              backgroundColor: scheme.error, foregroundColor: scheme.onError),
+          child: Text(action.label),
+        );
+      }
       if (action.primary) {
         return FilledButton(onPressed: onTap, child: Text(action.label));
       }
@@ -230,6 +273,7 @@ Future<T?> showNeptuneSheet<T>({
 
   return showModalBottomSheet<T>(
     context: context,
+    barrierLabel: NeptuneAccessibility.of(context).close,
     isScrollControlled: isScrollControlled,
     backgroundColor: scheme.surfaceContainerLow,
     elevation: 0,
@@ -367,14 +411,14 @@ class NeptuneMenu extends StatelessWidget {
                 : Icon(
                     item.icon,
                     size: 20,
-                    color:
-                        item.destructive ? scheme.error : scheme.onSurfaceVariant,
+                    color: item.destructive
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
                   ),
             style: MenuItemButton.styleFrom(
               foregroundColor:
                   item.destructive ? scheme.error : scheme.onSurface,
-              padding:
-                  const EdgeInsetsDirectional.symmetric(horizontal: 16),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
               minimumSize: const Size(0, 48),
               textStyle: text.bodyLarge,
             ),
