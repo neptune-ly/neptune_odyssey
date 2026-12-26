@@ -1,3 +1,11 @@
+## 3.3.0 (26 Dec 2026)
+
+- **`NeptuneCta` is the theme's own flat filled button.** The repeating sheen, the glow, the nudging arrow and its own
+  54dp height are gone: it now matches `NeptuneButton` in height, corner and label, and runs no animation. API unchanged.
+- **A full-width filled `NeptuneButton` wears the brand's direction accent**, as `NeptuneCta` does, busy or not, so a
+  page's forward action no longer changes colour while it waits. Brands without `accentOnTertiary` see no change.
+- **`NeptuneAlert` drops its side bar.** The tinted ground, the icon and the spoken tone carry it.
+
 ## 3.2.8 (18 Nov 2026)
 
 - **`NeptuneCardArt.number`**: a host can draw the card number in place of the masked last four, in the face's own

@@ -556,10 +556,21 @@ void main() {
       expect(slide.duration, Duration.zero);
     });
 
-    testWidgets('the CTA press scale collapses under reduced motion', (tester) async {
-      await tester.pumpWidget(_host(NeptuneCta(label: 'Go', onPressed: () {}), reducedMotion: true));
-      final scale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-      expect(scale.duration, Duration.zero);
+    testWidgets('the CTA runs no animation of its own, and is the filled button', (tester) async {
+      await tester.pumpWidget(_host(NeptuneCta(label: 'Go', arrow: true, onPressed: () {})));
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('idle CTA and busy button share one size and one fill', (tester) async {
+      Color? fill(Finder f) => tester
+          .widget<Material>(find.descendant(of: f, matching: find.byType(Material)).first)
+          .color;
+      await tester.pumpWidget(_host(NeptuneCta(label: 'Go', onPressed: () {})));
+      final cta = (tester.getSize(find.byType(NeptuneCta)), fill(find.byType(NeptuneCta)));
+      await tester.pumpWidget(_host(const NeptuneButton(label: 'Go', expand: true, busy: true)));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect((tester.getSize(find.byType(NeptuneButton)), fill(find.byType(NeptuneButton))), cta);
     });
   });
 
