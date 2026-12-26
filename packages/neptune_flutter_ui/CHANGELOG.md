@@ -5,6 +5,7 @@
 - **A full-width filled `NeptuneButton` wears the brand's direction accent**, as `NeptuneCta` does, busy or not, so a
   page's forward action no longer changes colour while it waits. Brands without `accentOnTertiary` see no change.
 - **`NeptuneAlert` drops its side bar.** The tinted ground, the icon and the spoken tone carry it.
+- **No change reads `0.0%`** in `NeptuneTrend` and the comparison chart: no minus sign, arrow or red/green verdict.
 
 ## 3.2.8 (18 Nov 2026)
 
