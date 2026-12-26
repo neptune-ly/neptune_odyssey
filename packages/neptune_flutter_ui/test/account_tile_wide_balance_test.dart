@@ -132,4 +132,49 @@ void main() {
           'dropping its digits',
     );
   });
+
+  // 3.2.9: the name takes a second line rather than an ellipsis (3.2.8 cut
+  // it to one: "Current Accou…"). It needs two lines beside the wide balance,
+  // so on 3.2.8 it is ellipsized and fails here.
+  // The name from the report: 107dp of name column beside this balance.
+  const twoLineName = 'Current Account';
+  for (final bank in _banks.entries) {
+    for (final arabic in [false, true]) {
+      testWidgets(
+          'the account name wraps to two lines, never cut, beside a wide '
+          'balance on one line — ${bank.key} ${arabic ? 'RTL' : 'LTR'}',
+          (tester) async {
+        tester.view.physicalSize = const Size(900, 1600);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          theme: NeptuneTheme.fromBrandprint(bank.value,
+              brightness: Brightness.light, arabic: arabic),
+          home: Directionality(
+            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+            child: const Scaffold(
+              body: Center(
+                // A 390dp phone less the page's 16dp margins.
+                child: SizedBox(
+                  width: 358,
+                  child: NeptuneAccountTile(
+                      name: twoLineName, maskedNumber: _masked, balance: _wide),
+                ),
+              ),
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        final name = tester.renderObject<RenderParagraph>(find.text(twoLineName));
+        final line = tester.renderObject<RenderParagraph>(find.text(_masked));
+        expect(name.didExceedMaxLines, isFalse, reason: 'the name was cut');
+        expect(name.size.height, greaterThan(line.size.height * 1.8),
+            reason: 'the name took its second line');
+        final balance = tester.renderObject<RenderParagraph>(find.text(_wide));
+        expect(balance.didExceedMaxLines, isFalse);
+        expect(balance.size.height, lessThan(balance.size.width),
+            reason: 'the balance stays on one line');
+      });
+    }
+  }
 }
