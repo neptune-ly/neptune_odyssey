@@ -63,29 +63,24 @@ class NeptuneButton extends StatelessWidget {
     final Widget button;
     switch (variant) {
       case NeptuneButtonStyle.filled:
-        // Full width is the page's one forward action, so it is drawn as
-        // [NeptuneCta] is; an inline filled button stays the primary.
+        // Every filled button is the primary. The direction accent is spent on
+        // [NeptuneCta] alone: for a brand that reserves a second colour for
+        // direction, "OK" and "Back to home" are not direction.
         // Busy is not disabled: the button keeps its own colours while it works, so the spinner always sits on
         // the ground it was chosen for (onPrimary on primary), whatever the customer's palette is. The grey
         // disabled ground put a dark spinner on dark grey as soon as the personalised colour moved.
-        final style = expand
-            ? _forwardStyle(context, busy: busy)
-            : busy
-                ? FilledButton.styleFrom(
-                    disabledBackgroundColor: scheme.primary,
-                    disabledForegroundColor: scheme.onPrimary,
-                  )
-                : null;
-        final ink = expand
-            ? Theme.of(context).extension<NptColors>()?.onAccent ??
-                scheme.onPrimary
-            : scheme.onPrimary;
+        final style = busy
+            ? FilledButton.styleFrom(
+                disabledBackgroundColor: scheme.primary,
+                disabledForegroundColor: scheme.onPrimary,
+              )
+            : null;
         button = hasIcon
             ? FilledButton.icon(onPressed: onTap, style: style, icon: Icon(icon, size: 20), label: Text(label, textAlign: TextAlign.center))
             : FilledButton(
                 onPressed: onTap,
                 style: style,
-                child: busy ? spinner(ink) : Text(label, textAlign: TextAlign.center),
+                child: busy ? spinner(scheme.onPrimary) : Text(label, textAlign: TextAlign.center),
               );
       case NeptuneButtonStyle.tonal:
         button = hasIcon
@@ -119,7 +114,8 @@ class NeptuneButton extends StatelessWidget {
 ///
 /// It is the SAME button as [NeptuneButton] - one height, one corner, one label
 /// style, flat - so a page that swaps to `NeptuneButton(busy: true)` while it
-/// waits does not change shape or colour. It carried a sheen sweeping across it
+/// waits does not change shape (nor colour, unless the brand reserves a direction
+/// accent). It carried a sheen sweeping across it
 /// every 4.8s, a coloured glow and a nudging arrow until 3.3.0: two controllers
 /// repainting on every form for as long as it was open, and motion that
 /// reported nothing. RTL-safe (the arrow's glyph mirrors itself).
@@ -177,18 +173,15 @@ class NeptuneCta extends StatelessWidget {
   }
 }
 
-/// A page's one forward action wears the brand's direction accent, which is the
-/// primary for every brand that declares no other.
-ButtonStyle? _forwardStyle(BuildContext context, {bool busy = false}) {
+/// A [NeptuneCta] wears the brand's direction accent, which is the primary for
+/// every brand that declares no other.
+ButtonStyle? _forwardStyle(BuildContext context) {
   final theme = Theme.of(context);
   final colors = theme.extension<NptColors>();
   final fill = colors?.accent ?? theme.colorScheme.primary;
-  final ink = colors?.onAccent ?? theme.colorScheme.onPrimary;
-  if (!busy && fill == theme.colorScheme.primary) return null;
+  if (fill == theme.colorScheme.primary) return null;
   return FilledButton.styleFrom(
     backgroundColor: fill,
-    foregroundColor: ink,
-    disabledBackgroundColor: busy ? fill : null,
-    disabledForegroundColor: busy ? ink : null,
+    foregroundColor: colors?.onAccent ?? theme.colorScheme.onPrimary,
   );
 }
