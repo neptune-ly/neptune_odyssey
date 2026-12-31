@@ -1,3 +1,12 @@
+## 3.3.0 (26 Dec 2026)
+
+- **`NeptuneCta` is the theme's own flat filled button.** The repeating sheen, the glow, the nudging arrow and its own
+  54dp height are gone: it now matches `NeptuneButton` in height, corner and label, and runs no animation. API unchanged.
+- Colours do not move: `NeptuneCta` wears the brand's direction accent and `NeptuneButton`, full width or not, the
+  primary, as before 3.3.0.
+- **`NeptuneAlert` drops its side bar.** The tinted ground, the icon and the spoken tone carry it.
+- **No change reads `0.0%`** in `NeptuneTrend` and the comparison chart: no minus sign, arrow or red/green verdict.
+
 ## 3.2.9 (30 Nov 2026)
 
 - **`NeptuneAccountTile`: the account name takes up to two lines before an ellipsis.** On a money screen the name is
@@ -875,7 +884,6 @@ dependency.
 
 flutter analyze clean · 83 tests pass · CI no-literals gate green.
 
-
 ## 2.10.0
 
 **`NeptuneDemoShellApp` — a complete branded demo app in ~10 lines.** Hand it
@@ -897,7 +905,6 @@ tab → transfer → confirm → the linked outcome motion → logout, LTR and
 RTL-start, zero exceptions.
 
 flutter analyze clean · 74 tests pass · CI no-literals gate green.
-
 
 ## 2.9.0
 
@@ -931,7 +938,6 @@ morph) before shipping — not just widget tests.
 
 flutter analyze clean · 72 tests pass · CI no-literals gate green.
 
-
 ## 2.8.0
 
 **State completeness + insights charts (R4b).** Banks judge kits by the
@@ -953,7 +959,6 @@ scroll targeting after the previous section grew).
 
 flutter analyze clean · 57 tests pass · CI no-literals gate green.
 
-
 ## 2.7.0
 
 **All nine published templates, composed.** `lib/src/templates/` ships the
@@ -967,7 +972,6 @@ workspace). Hand them data + callbacks; they wear the active brand — any
 brandprint, LTR/RTL, light/dark. The example gallery gains a template browser
 and the SHOTS harness captures every template.
 
-
 ## 2.6.1
 
 - Colour canon: brand tables are now GENERATED from themes.css via the repo's
@@ -979,7 +983,6 @@ and the SHOTS harness captures every template.
   shrink-wraps when unbounded, keeps equal-width segments when bounded.
 - `NeptuneWelcome` gains `lockup:` for real client logos.
 - pub.dev screenshots added.
-
 
 ## 2.6.0
 
@@ -1005,7 +1008,6 @@ outcome motion:
 - Example: "Motion & templates" gallery section + a push-able Welcome route;
   the SHOTS harness now captures pushed routes (boundary moved to
   MaterialApp.builder) and renders the Welcome per brand.
-
 
 ## 2.5.2
 

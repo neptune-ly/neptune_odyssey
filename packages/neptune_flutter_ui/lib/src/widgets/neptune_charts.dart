@@ -137,6 +137,8 @@ class NeptuneCompareBars extends StatelessWidget {
     final prevSum = data.fold<double>(0, (m, d) => m + d.previous);
     final deltaPct =
         prevSum == 0 ? 0.0 : ((curSum - prevSum) / prevSum) * 100;
+    // Drawn to one decimal: what rounds to nothing is no change.
+    final flat = deltaPct.abs() < 0.05;
     final down = deltaPct <= 0;
 
     Widget legendDot(Color c, String label) => Row(
@@ -165,18 +167,24 @@ class NeptuneCompareBars extends StatelessWidget {
             padding: const EdgeInsetsDirectional.symmetric(
                 horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: down
-                  ? npt.successContainer
-                  : scheme.errorContainer,
+              color: flat
+                  ? scheme.secondaryContainer
+                  : down
+                      ? npt.successContainer
+                      : scheme.errorContainer,
               borderRadius: BorderRadius.circular(shape.full),
             ),
             child: Text(
-              '${down ? '−' : '+'}${deltaPct.abs().toStringAsFixed(1)}%',
+              flat
+                  ? '0.0%'
+                  : '${down ? '−' : '+'}${deltaPct.abs().toStringAsFixed(1)}%',
               style: text.labelSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: down
-                    ? npt.onSuccessContainer
-                    : scheme.onErrorContainer,
+                color: flat
+                    ? scheme.onSecondaryContainer
+                    : down
+                        ? npt.onSuccessContainer
+                        : scheme.onErrorContainer,
               ),
             ),
           ),

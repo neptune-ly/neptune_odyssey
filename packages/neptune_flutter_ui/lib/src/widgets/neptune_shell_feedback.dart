@@ -305,8 +305,9 @@ class NeptuneEmptyState extends StatelessWidget {
 enum NeptuneAlertTone { info, success, warning, danger }
 
 /// An inline tonal alert (web `<npt-alert>`): a tinted background (alpha-blended
-/// by [tone]), a leading accent bar + icon, and an optional title above the
-/// message. Theme-only, RTL-safe.
+/// by [tone]), a leading icon in the tone, and an optional title above the
+/// message. No accent bar at the edge (3.3.0): the ground, the glyph and the
+/// spoken word already say the tone. Theme-only, RTL-safe.
 ///
 /// UNDER THE RULED REGISTER (`NptIdentity.ruledRegister`) it is a flat NOTICE:
 /// one tonal ground (`secondaryContainer`) for every tone, no accent bar, and
@@ -431,7 +432,6 @@ class NeptuneAlert extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.12),
         borderRadius: shape.rMd,
-        border: BorderDirectional(start: BorderSide(color: accent, width: 4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

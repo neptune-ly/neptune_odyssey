@@ -339,7 +339,7 @@ void main() {
       expect(title.style!.color, on.colorScheme.onSurface);
     });
 
-    testWidgets('an unruled brand keeps the washed ground and the accent bar',
+    testWidgets('an unruled brand keeps the washed ground, with no bar at its edge',
         (tester) async {
       final off = NeptuneTheme.fromConfig(_cfg());
       await tester.pumpWidget(host(
@@ -357,7 +357,7 @@ void main() {
               of: find.byType(NeptuneAlert), matching: find.byType(Container))
           .first);
       final deco = box.decoration! as BoxDecoration;
-      expect(deco.border, isNotNull);
+      expect(deco.border, isNull);
       expect(deco.color,
           off.colorScheme.error.withValues(alpha: 0.12));
     });

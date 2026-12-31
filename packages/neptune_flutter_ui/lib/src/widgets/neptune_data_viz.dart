@@ -333,11 +333,18 @@ class NeptuneTrend extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final npt = Theme.of(context).extension<NptColors>()!;
 
+    // Drawn to one decimal, so what rounds to nothing is no change: no sign,
+    // no arrow, no verdict ("-0.0%" on red read as a loss).
+    final flat = value.abs() < 0.05;
     final isDown = down ?? value < 0;
-    final fg = isDown ? scheme.error : npt.success;
+    final fg = flat
+        ? scheme.onSecondaryContainer
+        : isDown
+            ? scheme.error
+            : npt.success;
     final arrow = isDown ? Icons.arrow_downward : Icons.arrow_upward;
     final sign = value > 0 ? '+' : '';
-    final label = '$sign${value.toStringAsFixed(1)}%';
+    final label = flat ? '0.0%' : '$sign${value.toStringAsFixed(1)}%';
     final money = NeptuneTheme.moneyStyle(context, base: text.labelMedium)
         .copyWith(color: fg, fontWeight: FontWeight.w700);
 
@@ -350,8 +357,10 @@ class NeptuneTrend extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(arrow, size: 14, color: fg),
-          const SizedBox(width: 4),
+          if (!flat) ...[
+            Icon(arrow, size: 14, color: fg),
+            const SizedBox(width: 4),
+          ],
           Text(label, style: money),
         ],
       ),
