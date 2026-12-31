@@ -47,6 +47,30 @@ Widget _host(ThemeData theme, Widget child,
 void main() {
   setUpAll(() => NeptuneTheme.debugSkipFontLoading = true);
 
+  testWidgets(
+      'a reserved accent is spent on the CTA alone: a full-width button stays the primary, idle and busy',
+      (tester) async {
+    final theme = NeptuneTheme.fromConfig(_base);
+    final accent = theme.extension<NptColors>()!.accent;
+    expect(accent, isNot(theme.colorScheme.primary));
+    Color? fill() => tester
+        .widget<Material>(find
+            .descendant(
+                of: find.byType(FilledButton), matching: find.byType(Material))
+            .first)
+        .color;
+    await tester.pumpWidget(_host(theme, NeptuneCta(label: 'Pay', onPressed: () {})));
+    expect(fill(), accent);
+    for (final busy in [false, true]) {
+      await tester.pumpWidget(_host(
+          theme,
+          NeptuneButton(
+              key: ValueKey(busy), label: 'OK', expand: true, busy: busy, onPressed: () {})));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(fill(), theme.colorScheme.primary, reason: 'busy: $busy');
+    }
+  });
+
   group('the 2.30.0 registry entries', () {
     test('the three appended names round-trip', () {
       final back = Brandprint.decode(Brandprint.encode(_base));
